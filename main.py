@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import sys
 
 import config
 
@@ -96,6 +97,28 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: 분석할 행이 없습니다")
 
 
+def 종목_찾기(남김, 종목, 설정):
+    묶음 = 묶기(남김)
+    단위 = 설정["단위"]
+
+    if 종목 not in 묶음:
+        print()
+        print("'%s' 종목은 기록에 없습니다." % 종목)
+        print("있는 종목: " + ", ".join(sorted(묶음)))
+        return False
+
+    합계, 건수, 최댓값 = 묶음[종목]
+    평균 = 합계 / 건수  # 묶음에 있으면 건수는 1 이상이다
+
+    print()
+    print("[%s]" % 종목)
+    print("  합계   %10s %s" % (format(합계, ","), 단위))
+    print("  건수   %10s 건" % 건수)
+    print("  최댓값 %10s %s" % (format(최댓값, ","), 단위))
+    print("  평균   %10.1f %s" % (평균, 단위))
+    return True
+
+
 def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
@@ -110,6 +133,11 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+
+    # 종목을 함께 주면(python main.py 운동기록 수영) 그 종목만 추가로 찍는다
+    if len(sys.argv) >= 3:
+        if not 종목_찾기(남김, sys.argv[2], 설정):
+            sys.exit(1)
 
 
 if __name__ == "__main__":
